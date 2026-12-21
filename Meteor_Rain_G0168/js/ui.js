@@ -1,114 +1,58 @@
 
 export class UI {
+  constructor() {
+    this.el = {
+      score: document.getElementById("score"),
+      timer: document.getElementById("timer"),
+      health: document.getElementById("health"),
+      meteorCount: document.getElementById("meteorCount"),
+      levelName: document.getElementById("levelName"),
+      status: document.getElementById("gameStatus"),
 
-    constructor() {
-        this.el = {
-            time: document.querySelector("#time"),
-            timeBar: document.querySelector("#timeBar"),
+      overlay: document.getElementById("gameOverlay"),
+      title: document.getElementById("overlayTitle"),
+      message: document.getElementById("overlayMessage"),
+      eyebrow: document.getElementById("overlayEyebrow"),
+      start: document.getElementById("startBtn"),
 
-            health: document.querySelector("#health"),
-            healthBar: document.querySelector("#healthBar"),
+      metal: document.getElementById("metalCount"),
+      energy: document.getElementById("energyCount"),
+      stone: document.getElementById("stoneCount")
+    };
+  }
 
-            stopped: document.querySelector("#stopped"),
-            materials: document.querySelector("#materials"),
+  update(game) {
+    this.el.score.textContent = String(game.score).padStart(4, "0");
+    this.el.timer.textContent = Math.ceil(game.timeLeft);
+    this.el.health.textContent = Math.round(game.averageHealth()) + "%";
+    this.el.meteorCount.textContent = game.meteors.length;
+    this.el.levelName.textContent = game.level.name;
 
-            steel: document.querySelector("#steelCount"),
-            foam: document.querySelector("#foamCount"),
-
-            level: document.querySelector("#levelName"),
-            phase: document.querySelector("#phase"),
-
-            mission: document.querySelector("#missionText"),
-
-            overlay: document.querySelector("#overlay"),
-            title: document.querySelector("#overlayTitle"),
-            text: document.querySelector("#overlayText"),
-            eyebrow: document.querySelector("#overlayEyebrow"),
-
-            start: document.querySelector("#startBtn"),
-            pause: document.querySelector("#pauseBtn"),
-            restart: document.querySelector("#restartBtn")
-        };
+    for (const name of ["metal", "energy", "stone"]) {
+      this.el[name].textContent = game.materials[name];
     }
 
-    bind(actions) {
+    this.el.status.textContent = game.state.toUpperCase();
+  }
 
-        this.el.start.addEventListener("click", actions.start);
+  showOverlay(title, message, buttonText, eyebrow = "MISSION CONTROL") {
+    this.el.title.textContent = title;
+    this.el.message.textContent = message;
+    this.el.start.textContent = buttonText;
+    this.el.eyebrow.textContent = eyebrow;
+    this.el.overlay.classList.remove("hidden");
+  }
 
-        this.el.restart.addEventListener("click", actions.restart);
+  hideOverlay() {
+    this.el.overlay.classList.add("hidden");
+  }
 
-        this.el.pause.addEventListener("click", actions.pause);
-
-        document.querySelectorAll(".material").forEach(button => {
-
-            button.addEventListener("click", () => {
-
-                document.querySelectorAll(".material")
-                    .forEach(item => item.classList.remove("selected"));
-
-                button.classList.add("selected");
-
-                actions.material(button.dataset.material);
-            });
-        });
-    }
-
-    update(state) {
-
-        const time = Math.max(0, Math.ceil(state.time));
-
-        this.el.time.textContent = time + "s";
-
-        this.el.timeBar.style.width =
-            Math.max(0, state.time / 60 * 100) + "%";
-
-        this.el.health.textContent =
-            Math.max(0, Math.round(state.health)) + "%";
-
-        this.el.healthBar.style.width =
-            Math.max(0, state.health) + "%";
-
-        this.el.stopped.textContent =
-            String(state.stopped).padStart(2, "0");
-
-        this.el.steel.textContent =
-            String(state.materials.steel).padStart(2, "0");
-
-        this.el.foam.textContent =
-            String(state.materials.foam).padStart(2, "0");
-
-        this.el.materials.textContent =
-            String(state.materials.steel + state.materials.foam)
-                .padStart(2, "0");
-
-        this.el.phase.textContent = state.paused
-            ? "SYSTEM PAUSED"
-            : state.running
-                ? "METEOR ACTIVITY DETECTED"
-                : "DEFENCE SYSTEM STANDBY";
-
-        this.el.pause.disabled = !state.running;
-
-        this.el.pause.textContent =
-            state.paused ? "▶ RESUME" : "Ⅱ PAUSE";
-    }
-
-    showOverlay(title, message, buttonText = "START MISSION") {
-
-        this.el.title.textContent = title;
-        this.el.text.textContent = message;
-
-        this.el.start.textContent = buttonText + " →";
-
-        this.el.overlay.classList.remove("hidden");
-    }
-
-    hideOverlay() {
-        this.el.overlay.classList.add("hidden");
-    }
-
-    level(level) {
-        this.el.level.textContent = level.name;
-        this.el.mission.textContent = level.text;
-    }
+  selectMaterial(name) {
+    document.querySelectorAll(".material").forEach(button => {
+      button.classList.toggle(
+        "selected",
+        button.dataset.material === name
+      );
+    });
+  }
 }
