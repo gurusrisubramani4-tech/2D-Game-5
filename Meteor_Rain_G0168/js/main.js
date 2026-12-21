@@ -2,64 +2,88 @@
 import { Game } from "./game.js";
 import { UI } from "./ui.js";
 
-const canvas = document.querySelector("#game");
-
+const canvas = document.getElementById("gameCanvas");
 const ui = new UI();
-
 const game = new Game(canvas, ui);
 
-// Connect buttons
-ui.bind({
+const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const restartBtn = document.getElementById("restartBtn");
 
-    start: () => {
-        game.start();
-    },
+startBtn.addEventListener("click", () => {
+  if (game.state === "paused") {
+    game.pause();
+    return;
+  }
 
-    restart: () => {
-        game.restart();
-    },
+  if (game.state === "ended" &&
+      game.levelIndex === 0) {
+    game.restart();
+  }
 
-    pause: () => {
-        game.togglePause();
-    },
+  if (game.state === "ended" &&
+      game.levelIndex === 1) {
+    game.levelIndex = 0;
+    game.restart();
+  }
 
-    material: (material) => {
-        game.setMaterial(material);
-    }
-
+  game.start();
 });
 
-// Mouse controls
+pauseBtn.addEventListener("click", () => {
+  game.pause();
+
+  pauseBtn.textContent =
+    game.state === "paused" ? "▶ RESUME" : "Ⅱ PAUSE";
+});
+
+restartBtn.addEventListener("click", () => {
+  game.levelIndex = 0;
+  game.restart();
+  pauseBtn.textContent = "Ⅱ PAUSE";
+});
+
+document.querySelectorAll(".material").forEach(button => {
+  button.addEventListener("click", () => {
+    game.selectedMaterial = button.dataset.material;
+    ui.selectMaterial(game.selectedMaterial);
+  });
+});
+
 canvas.addEventListener("pointerdown", event => {
+  const rect = canvas.getBoundingClientRect();
 
-    const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
 
-    const x =
-        (event.clientX - rect.left) *
-        canvas.width / rect.width;
+  const x = (event.clientX - rect.left) * scaleX;
+  const y = (event.clientY - rect.top) * scaleY;
 
-    const y =
-        (event.clientY - rect.top) *
-        canvas.height / rect.height;
-
-    game.placeShield(x, y);
+  game.placeShield(x, y);
 });
 
-// Keyboard controls
 window.addEventListener("keydown", event => {
+  if (event.code === "Space") {
+    event.preventDefault();
+    game.pause();
+    pauseBtn.textContent =
+      game.state === "paused" ? "▶ RESUME" : "Ⅱ PAUSE";
+  }
 
-    if (event.key.toLowerCase() === "r") {
-        game.restart();
-    }
+  if (event.key.toLowerCase() === "r") {
+    game.levelIndex = 0;
+    game.restart();
+    pauseBtn.textContent = "Ⅱ PAUSE";
+  }
 
-    if (event.code === "Space") {
-
-        event.preventDefault();
-
-        game.togglePause();
-    }
-
+  if (["1", "2", "3"].includes(event.key)) {
+    const materials = ["metal", "energy", "stone"];
+    game.selectedMaterial = materials[Number(event.key) - 1];
+    ui.selectMaterial(game.selectedMaterial);
+  }
 });
 
-// Initial render
-game.draw();
+game.lastTime = performance.now();
+requestAnimationFrame(game.loop);
+
+console.log("METEOR RAIN G0168 initialized successfully.");
