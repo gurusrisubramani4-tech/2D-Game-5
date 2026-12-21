@@ -1,417 +1,330 @@
 
 import { CONFIG } from "./config.js";
-import { Meteor, Shield } from "./entities.js";
+import { Meteor, Shield, Shelter } from "./entities.js";
 
 export class Game {
+  constructor(canvas, ui) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.ui = ui;
 
-    constructor(canvas, ui) {
+    this.width = CONFIG.width;
+    this.height = CONFIG.height;
 
-        this.canvas = canvas;
-        this.ctx = canvas.getContext("2d");
+    this.stars = Array.from({ length: 90 }, () => ({
+      x: Math.random() * this.width,
+      y: Math.random() * this.height,
+      size: Math.random() * 2 + 0.5,
+      alpha: Math.random()
+    }));
 
-        this.ui = ui;
+    this.levelIndex = 0;
+    this.score = 0;
+    this.state = "ready";
+    this.selectedMaterial = "metal";
+    this.lastTime = 0;
+    this.spawnTimer = 0;
+    this.elapsed = 0;
 
-        this.levelIndex = 0;
-        this.material = "steel";
+    this.resetLevel();
+    this.ui.update(this);
+    this.draw();
+  }
 
-        this.last = 0;
+  get level() {
+    return CONFIG.levels[this.levelIndex];
+  }
 
-        this.resetState();
+  resetLevel() {
+    this.timeLeft = CONFIG.duration;
+    this.meteors = [];
+    this.shields = [];
+    this.shelters = [];
 
-        this.loop = this.loop.bind(this);
-
-        requestAnimationFrame(this.loop);
+    this.materials = {};
+    for (const [name, data] of Object.entries(CONFIG.materials)) {
+      this.materials[name] = data.count;
     }
 
-    resetState() {
+    const positions = this.level.shelters === 1
+      ? [this.width / 2]
+      : [this.width * 0.3, this.width * 0.7];
 
-        const level = CONFIG.levels[this.levelIndex];
+    positions.forEach(x => {
+      this.shelters.push(new Shelter(x, this.height - 105));
+    });
 
-        this.s = {
-            time: CONFIG.duration,
-            health: 100,
-            stopped: 0,
+    this.spawnTimer = 0;
+    this.elapsed = 0;
+  }
 
-            materials: { ...level.materials },
+  start() {
+    if (this.state === "running") return;
 
-            meteors: [],
-            shields: [],
-
-            running: false,
-            paused: false,
-            ended: false,
-
-            spawn: 0,
-            wind: 0,
-            windTimer: 0
-        };
-
-        this.ui.level(level);
-        this.ui.update(this.s);
+    if (this.state === "ready" || this.state === "ended") {
+      this.resetLevel();
     }
 
-    start() {
+    this.state = "running";
+    this.lastTime = performance.now();
+    this.ui.hideOverlay();
+    this.ui.update(this);
+  }
 
-        if (this.s.ended) return;
-
-        this.s.running = true;
-        this.s.paused = false;
-
-        this.ui.hideOverlay();
-        this.ui.update(this.s);
+  pause() {
+    if (this.state === "running") {
+      this.state = "paused";
+      this.ui.showOverlay(
+        "MISSION PAUSED",
+        "Your shelters are waiting. Resume when ready.",
+        "RESUME MISSION"
+      );
+    } else if (this.state === "paused") {
+      this.state = "running";
+      this.lastTime = performance.now();
+      this.ui.hideOverlay();
     }
 
-    restart() {
+    this.ui.update(this);
+  }
 
-        this.resetState();
+  restart() {
+    this.resetLevel();
+    this.score = 0;
+    this.state = "ready";
 
-        this.ui.showOverlay(
-            "READY YOUR DEFENCE",
-            "Place your shields and protect the shelter."
-        );
+    this.ui.showOverlay(
+      "READY FOR IMPACT?",
+      "Deploy your shields and protect the shelter.",
+      "START MISSION"
+    );
 
-        this.ui.el.start.onclick = null;
+    this.ui.update(this);
+    this.draw();
+  }
+
+  nextLevel() {
+    if (this.levelIndex < CONFIG.levels.length - 1) {
+      this.levelIndex++;
+      this.resetLevel();
+      this.state = "ready";
+
+      this.ui.showOverlay(
+        "LEVEL COMPLETE!",
+        "Excellent defense. Level 02 has two shelters and faster meteors.",
+        "START LEVEL 02"
+      );
+    } else {
+      this.state = "ended";
+      this.ui.showOverlay(
+        "YOU SURVIVED!",
+        `Final score: ${this.score}. You protected the planet!`,
+        "PLAY AGAIN",
+        "MISSION SUCCESS"
+      );
     }
 
-    togglePause() {
+    this.ui.update(this);
+    this.draw();
+  }
 
-        if (!this.s.running || this.s.ended) return;
+  placeShield(x, y) {
+    if (this.state !== "running") return;
 
-        this.s.paused = !this.s.paused;
+    const material = this.selectedMaterial;
+    if (this.materials[material] <= 0) return;
 
-        this.ui.update(this.s);
+    if (y < 70 || y > this.height - 125) return;
+
+    const settings = CONFIG.materials[material];
+
+    const shield = new Shield(x, y, material, settings);
+
+    const overlaps = this.shields.some(existing =>
+      Math.abs(existing.x - shield.x) <
+        (existing.width + shield.width) / 2 &&
+      Math.abs(existing.y - shield.y) < 18
+    );
+
+    if (overlaps) return;
+
+    this.shields.push(shield);
+    this.materials[material]--;
+    this.ui.update(this);
+  }
+
+  spawnMeteor() {
+    const x = 25 + Math.random() * (this.width - 50);
+    const size = 9 + Math.random() * 8;
+
+    this.meteors.push(
+      new Meteor(
+        x,
+        -25,
+        this.level.meteorSpeed + Math.random() * 1.5,
+        size
+      )
+    );
+  }
+
+  averageHealth() {
+    if (!this.shelters.length) return 0;
+
+    const total = this.shelters.reduce(
+      (sum, shelter) => sum + shelter.health,
+      0
+    );
+
+    return total / this.shelters.length;
+  }
+
+  update(delta) {
+    if (this.state !== "running") return;
+
+    this.timeLeft -= delta / 1000;
+    this.elapsed += delta;
+    this.spawnTimer += delta;
+
+    if (this.timeLeft <= 0) {
+      this.timeLeft = 0;
+      this.nextLevel();
+      return;
     }
 
-    setMaterial(material) {
-        this.material = material;
+    if (this.spawnTimer >= this.level.spawnInterval) {
+      this.spawnMeteor();
+      this.spawnTimer = 0;
     }
 
-    placeShield(x, y) {
+    for (const meteor of this.meteors) {
+      meteor.update(this.level.wind);
 
-        if (
-            !this.s.running ||
-            this.s.paused ||
-            this.s.ended
-        ) return;
-
-        if (y < 150 || y > 410 || x < 55 || x > 905) return;
-
-        if (this.s.materials[this.material] <= 0) return;
-
-        const overlap = this.s.shields.some(shield =>
-            Math.abs(shield.x - x) < shield.width * 0.72 &&
-            Math.abs(shield.y - y) < 35
-        );
-
-        if (overlap) return;
-
-        this.s.materials[this.material]--;
-
-        this.s.shields.push(
-            new Shield(x, y, this.material)
-        );
-
-        this.ui.update(this.s);
-    }
-
-    spawnMeteor() {
-
-        const x = 55 + Math.random() * 850;
-
-        const radius = 10 + Math.random() * 10;
-
-        const speed = 125 + Math.random() * 95;
-
-        this.s.meteors.push(
-            new Meteor(x, -25, radius, speed)
-        );
-    }
-
-    update(dt) {
-
-        const s = this.s;
-
-        const level = CONFIG.levels[this.levelIndex];
-
-        if (!s.running || s.paused || s.ended) return;
-
-        s.time -= dt;
-        s.spawn -= dt;
-        s.windTimer -= dt;
-
-        if (s.spawn <= 0) {
-
-            this.spawnMeteor();
-
-            s.spawn = level.spawn *
-                (0.65 + Math.random() * 0.75);
+      for (const shield of this.shields) {
+        if (!shield.dead && shield.collides(meteor)) {
+          shield.health--;
+          meteor.dead = true;
+          this.score += 10;
+          break;
         }
+      }
 
-        if (level.wind) {
+      if (meteor.dead) continue;
 
-            if (s.windTimer <= 0) {
+      for (const shelter of this.shelters) {
+        const hit =
+          meteor.x > shelter.x - shelter.width / 2 &&
+          meteor.x < shelter.x + shelter.width / 2 &&
+          meteor.y + meteor.radius >= shelter.y &&
+          meteor.y - meteor.radius <= shelter.y + shelter.height;
 
-                s.wind = (Math.random() - 0.5) * 105;
-
-                s.windTimer = 2 + Math.random() * 3;
-            }
-
-        } else {
-
-            s.wind = 0;
+        if (hit) {
+          shelter.hit(meteor.damage);
+          meteor.dead = true;
+          break;
         }
+      }
 
-        for (const meteor of s.meteors) {
-
-            meteor.update(dt, s.wind);
-
-            for (const shield of s.shields) {
-
-                if (
-                    meteor.y + meteor.radius > shield.y - shield.height / 2 &&
-                    meteor.y - meteor.radius < shield.y + shield.height / 2 &&
-                    Math.abs(meteor.x - shield.x) <
-                        shield.width / 2 + meteor.radius &&
-                    !meteor.dead
-                ) {
-
-                    shield.hp--;
-
-                    meteor.dead = true;
-
-                    s.stopped++;
-
-                    if (shield.hp <= 0) {
-                        shield.broken = true;
-                    }
-
-                    break;
-                }
-            }
-
-            if (!meteor.dead && meteor.y > 405) {
-
-                const targets = level.shelters === 1
-                    ? [480]
-                    : [315, 645];
-
-                if (targets.some(x => Math.abs(meteor.x - x) < 85)) {
-
-                    s.health -= level.shelters === 1 ? 13 : 10;
-
-                    meteor.dead = true;
-                }
-            }
-
-            if (meteor.y > 570) {
-                meteor.dead = true;
-            }
-        }
-
-        s.meteors = s.meteors.filter(m => !m.dead);
-
-        s.shields = s.shields.filter(b => !b.broken);
-
-        if (s.time <= 0) {
-
-            s.time = 0;
-
-            this.finish(true);
-        }
-
-        if (s.health <= 0) {
-
-            s.health = 0;
-
-            this.finish(false);
-        }
-
-        this.ui.update(s);
+      if (meteor.y > this.height + 30) {
+        meteor.dead = true;
+      }
     }
 
-    finish(win) {
+    this.meteors = this.meteors.filter(m => !m.dead);
 
-        this.s.running = false;
-        this.s.ended = true;
+    this.shields.forEach(shield => shield.update());
+    this.shields = this.shields.filter(shield => !shield.dead);
 
-        this.ui.update(this.s);
-
-        if (win && this.levelIndex === 0) {
-
-            this.ui.showOverlay(
-                "SECTOR SECURED",
-                "Level 1 completed! Prepare to defend two shelters.",
-                "DEPLOY TO LEVEL 02"
-            );
-
-            this.ui.el.start.onclick = () => {
-
-                this.levelIndex = 1;
-
-                this.resetState();
-
-                this.start();
-
-                this.ui.el.start.onclick = null;
-            };
-
-        } else if (win) {
-
-            this.ui.showOverlay(
-                "YOU SURVIVED",
-                "Both shelters survived the meteor storm!",
-                "PLAY AGAIN"
-            );
-
-            this.ui.el.start.onclick = () => {
-
-                this.levelIndex = 0;
-
-                this.restart();
-            };
-
-        } else {
-
-            this.ui.showOverlay(
-                "SHELTER LOST",
-                "The meteor storm destroyed your defence. Try again!",
-                "RETRY MISSION"
-            );
-
-            this.ui.el.start.onclick = () => {
-                this.restart();
-            };
-        }
+    if (this.shelters.some(shelter => shelter.health <= 0)) {
+      this.state = "ended";
+      this.ui.showOverlay(
+        "SHELTER DESTROYED",
+        `Your defense failed. Final score: ${this.score}.`,
+        "TRY AGAIN",
+        "MISSION FAILED"
+      );
     }
 
-    loop(now) {
+    this.ui.update(this);
+  }
 
-        const dt = Math.min(
-            (now - this.last) / 1000 || 0,
-            0.04
-        );
+  drawBackground() {
+    const ctx = this.ctx;
 
-        this.last = now;
+    const gradient = ctx.createLinearGradient(0, 0, 0, this.height);
+    gradient.addColorStop(0, "#08162b");
+    gradient.addColorStop(1, "#101c31");
 
-        this.update(dt);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, this.width, this.height);
 
-        this.draw();
-
-        requestAnimationFrame(this.loop);
+    for (const star of this.stars) {
+      ctx.globalAlpha = 0.35 + star.alpha * 0.65;
+      ctx.fillStyle = "#d9f6ff";
+      ctx.fillRect(star.x, star.y, star.size, star.size);
     }
 
-    draw() {
+    ctx.globalAlpha = 1;
 
-        const ctx = this.ctx;
-        const s = this.s;
+    ctx.strokeStyle = "#21405a";
+    ctx.lineWidth = 1;
 
-        const level = CONFIG.levels[this.levelIndex];
-
-        const w = this.canvas.width;
-        const h = this.canvas.height;
-
-        ctx.clearRect(0, 0, w, h);
-
-        const sky = ctx.createLinearGradient(0, 0, 0, h);
-
-        sky.addColorStop(0, "#101d36");
-        sky.addColorStop(1, "#080f1d");
-
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, h);
-
-        // Stars
-        for (let i = 0; i < 75; i++) {
-
-            const x = (i * 137) % w;
-            const y = (i * 71) % 390;
-
-            ctx.fillStyle = "#8ddde9";
-            ctx.globalAlpha = 0.4;
-
-            ctx.fillRect(x, y, 2, 2);
-        }
-
-        ctx.globalAlpha = 1;
-
-        // Ground
-        ctx.fillStyle = "#263b4d";
-        ctx.fillRect(0, 423, w, 117);
-
-        // Static obstacles
-        if (level.static) {
-
-            ctx.fillStyle = "#34445a";
-
-            ctx.beginPath();
-            ctx.moveTo(130, 390);
-            ctx.lineTo(165, 330);
-            ctx.lineTo(205, 390);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(745, 390);
-            ctx.lineTo(790, 320);
-            ctx.lineTo(835, 390);
-            ctx.fill();
-        }
-
-        // Shelters
-        const targets = level.shelters === 1
-            ? [480]
-            : [315, 645];
-
-        targets.forEach((x, i) => {
-
-            ctx.fillStyle = "#1a2c43";
-            ctx.strokeStyle = "#70d9e7";
-            ctx.lineWidth = 2;
-
-            ctx.fillRect(x - 63, 377, 126, 48);
-            ctx.strokeRect(x - 63, 377, 126, 48);
-
-            ctx.fillStyle = "#54e5f2";
-            ctx.fillRect(x - 48, 389, 96, 4);
-
-            ctx.fillStyle = "#b6d5e8";
-            ctx.font = "10px monospace";
-            ctx.textAlign = "center";
-
-            ctx.fillText("SHELTER " + (i + 1), x, 369);
-        });
-
-        // Shields
-        s.shields.forEach(shield => shield.draw(ctx));
-
-        // Meteors
-        s.meteors.forEach(meteor => meteor.draw(ctx));
-
-        // Wind indicator
-        if (level.wind && s.running) {
-
-            ctx.fillStyle = "#54e5f2";
-            ctx.font = "13px monospace";
-
-            ctx.fillText(
-                "WIND " + (s.wind > 0 ? "→" : "←"),
-                25,
-                30
-            );
-        }
-
-        // Pause overlay
-        if (s.paused) {
-
-            ctx.fillStyle = "#080d18aa";
-            ctx.fillRect(0, 0, w, h);
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 32px sans-serif";
-            ctx.textAlign = "center";
-
-            ctx.fillText("SYSTEM PAUSED", w / 2, h / 2);
-
-            ctx.textAlign = "left";
-        }
+    for (let x = 0; x < this.width; x += 45) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, this.height);
+      ctx.stroke();
     }
+
+    for (let y = 0; y < this.height; y += 45) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(this.width, y);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#172d42";
+    ctx.fillRect(
+      0,
+      this.height - CONFIG.groundHeight,
+      this.width,
+      CONFIG.groundHeight
+    );
+
+    ctx.fillStyle = "#48e8ff";
+    ctx.fillRect(
+      0,
+      this.height - CONFIG.groundHeight,
+      this.width,
+      3
+    );
+  }
+
+  draw() {
+    this.drawBackground();
+
+    this.shelters.forEach(shelter => shelter.draw(this.ctx));
+    this.shields.forEach(shield => shield.draw(this.ctx));
+    this.meteors.forEach(meteor => meteor.draw(this.ctx));
+
+    this.ctx.fillStyle = "#8caec6";
+    this.ctx.font = "12px Rajdhani";
+    this.ctx.fillText(
+      "DEFEND THE SHELTER",
+      20,
+      this.height - 20
+    );
+  }
+
+  loop = (timestamp) => {
+    const delta = this.lastTime
+      ? Math.min(timestamp - this.lastTime, 50)
+      : 16;
+
+    this.lastTime = timestamp;
+
+    this.update(delta);
+    this.draw();
+
+    requestAnimationFrame(this.loop);
+  };
 }
