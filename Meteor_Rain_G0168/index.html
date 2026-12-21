@@ -1,54 +1,141 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090d1b">
-  <title>METEOR RAIN | Survival Protocol</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="js/main.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METEOR RAIN | Survival Protocol</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Meteor Rain home"><span class="brand-mark">✦</span><span>METEOR<span class="brand-accent"> RAIN</span><small>SURVIVAL PROTOCOL · G0168</small></span></a>
-      <div class="top-status"><span class="live-dot"></span> DEFENCE SYSTEM ONLINE</div>
+
+<div class="app">
+
+    <header class="header">
+        <div class="logo">
+            <span>☄</span>
+            <div>
+                <h2>METEOR RAIN</h2>
+                <small>SURVIVAL PROTOCOL · G0168</small>
+            </div>
+        </div>
+        <div class="online">● DEFENCE SYSTEM ONLINE</div>
     </header>
 
-    <section class="intro">
-      <div><p class="eyebrow">PLAN · BUILD · SURVIVE</p><h1>THE SKY IS <em>FALLING.</em></h1>
-      <p class="subhead">Protect the shelter. Manage your materials. Survive the meteor storm.</p></div>
-      <div class="level-chip"><span>MISSION</span><strong id="levelName">01 / FIRST IMPACT</strong></div>
-    </section>
-
-    <section class="dashboard">
-      <div class="stat"><span>TIME LEFT</span><strong id="time">60<span>s</span></strong><div class="meter"><i id="timeBar"></i></div></div>
-      <div class="stat"><span>SHELTER INTEGRITY</span><strong id="health">100<span>%</span></strong><div class="meter health-meter"><i id="healthBar"></i></div></div>
-      <div class="stat"><span>METEORS STOPPED</span><strong id="stopped">00</strong><small class="stat-note">DEFENCE SCORE</small></div>
-      <div class="stat"><span>BUILD MATERIAL</span><strong id="materials">06</strong><small class="stat-note">SHIELD UNITS</small></div>
-    </section>
-
-    <section class="game-layout">
-      <div class="game-frame">
-        <div class="canvas-head"><span><i class="live-dot"></i> LIVE TACTICAL VIEW</span><span id="phase">PREPARE YOUR DEFENCE</span></div>
-        <div class="canvas-wrap"><canvas id="game" width="960" height="540" aria-label="Meteor Rain game scene"></canvas>
-          <div class="overlay" id="overlay">
-            <div class="overlay-card"><div class="overlay-icon">☄</div><p class="eyebrow" id="overlayEyebrow">SURVIVAL MISSION</p><h2 id="overlayTitle">READY YOUR DEFENCE</h2><p id="overlayText">Build shields between the falling meteors and your shelter. You have limited materials.</p><button id="startBtn" class="primary-btn">START MISSION <span>→</span></button></div>
-          </div>
+    <section class="hero">
+        <div>
+            <p class="eyebrow">PLAN · BUILD · SURVIVE</p>
+            <h1>THE SKY IS <span>FALLING.</span></h1>
+            <p>Protect the shelter. Manage your materials. Survive the meteor storm.</p>
         </div>
-        <div class="canvas-foot"><span><kbd>CLICK</kbd> place a shield</span><span><kbd>R</kbd> restart</span><span><kbd>SPACE</kbd> pause / resume</span></div>
-      </div>
-      <aside class="side-panel">
-        <div class="panel-title"><span>DEFENCE BUILDER</span><span class="panel-tag">TACTICAL</span></div>
-        <p class="panel-copy">Select a material, then click an open position in the field to deploy it.</p>
-        <button class="material selected" data-material="steel"><span class="material-icon steel-icon">▰</span><span><b>STEEL PLATE</b><small>Strong · 2 hits</small></span><strong id="steelCount">04</strong></button>
-        <button class="material" data-material="foam"><span class="material-icon foam-icon">⬡</span><span><b>FOAM BARRIER</b><small>Light · 1 hit</small></span><strong id="foamCount">02</strong></button>
-        <div class="builder-tip"><span>✦</span><p><b>TACTICAL TIP</b><br>Place shields above the shelter. Meteors can be blocked, but every shield uses one material.</p></div>
-        <div class="panel-actions"><button id="pauseBtn" class="secondary-btn" disabled>Ⅱ PAUSE</button><button id="restartBtn" class="secondary-btn">↻ RESTART</button></div>
-        <div class="mission-brief"><span class="eyebrow">MISSION BRIEF</span><p id="missionText">Protect one shelter from a meteor shower. Static rock formations will affect the fall paths.</p></div>
-      </aside>
+        <div class="level-box">
+            <small>CURRENT MISSION</small>
+            <strong id="levelName">01 / FIRST IMPACT</strong>
+        </div>
     </section>
-    <footer><span>© NORTHSTAR ARCADE · G0168</span><span>KEEP YOUR SHELTER INTACT</span></footer>
-  </main>
+
+    <section class="stats">
+        <div class="stat">
+            <small>TIME LEFT</small>
+            <h2 id="time">60s</h2>
+            <div class="bar"><div id="timeBar"></div></div>
+        </div>
+        <div class="stat">
+            <small>SHELTER INTEGRITY</small>
+            <h2 id="health">100%</h2>
+            <div class="bar"><div id="healthBar"></div></div>
+        </div>
+        <div class="stat">
+            <small>METEORS STOPPED</small>
+            <h2 id="stopped">00</h2>
+        </div>
+        <div class="stat">
+            <small>BUILD MATERIALS</small>
+            <h2 id="materials">06</h2>
+        </div>
+    </section>
+
+    <main class="game-layout">
+
+        <section class="game-panel">
+            <div class="game-heading">
+                <span>● LIVE TACTICAL VIEW</span>
+                <span id="phase">PREPARE YOUR DEFENCE</span>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="game" width="960" height="540"></canvas>
+
+                <div class="overlay" id="overlay">
+                    <div class="overlay-content">
+                        <div class="meteor-icon">☄</div>
+                        <p class="eyebrow" id="overlayEyebrow">SURVIVAL MISSION</p>
+                        <h2 id="overlayTitle">READY YOUR DEFENCE</h2>
+                        <p id="overlayText">
+                            Build shields between the falling meteors
+                            and your shelter.
+                        </p>
+                        <button id="startBtn" class="primary-btn">
+                            START MISSION →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-info">
+                <span>CLICK : PLACE SHIELD</span>
+                <span>R : RESTART</span>
+                <span>SPACE : PAUSE</span>
+            </div>
+        </section>
+
+        <aside class="sidebar">
+            <h3>DEFENCE BUILDER</h3>
+            <p>Select a material and click inside the battlefield.</p>
+
+            <button class="material selected" data-material="steel">
+                <span>▰</span>
+                <div>
+                    <b>STEEL PLATE</b>
+                    <small>Strong · 2 hits</small>
+                </div>
+                <strong id="steelCount">04</strong>
+            </button>
+
+            <button class="material" data-material="foam">
+                <span>⬡</span>
+                <div>
+                    <b>FOAM BARRIER</b>
+                    <small>Light · 1 hit</small>
+                </div>
+                <strong id="foamCount">02</strong>
+            </button>
+
+            <div class="tip">
+                <b>✦ TACTICAL TIP</b>
+                <p>Place shields above your shelter to block incoming meteors.</p>
+            </div>
+
+            <div class="actions">
+                <button id="pauseBtn" disabled>Ⅱ PAUSE</button>
+                <button id="restartBtn">↻ RESTART</button>
+            </div>
+
+            <div class="mission">
+                <small>MISSION BRIEF</small>
+                <p id="missionText"></p>
+            </div>
+        </aside>
+
+    </main>
+
+    <footer>
+        <span>NORTHSTAR ARCADE · G0168</span>
+        <span>KEEP YOUR SHELTER INTACT</span>
+    </footer>
+
+</div>
+
 </body>
 </html>
