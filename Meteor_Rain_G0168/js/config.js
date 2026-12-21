@@ -3,24 +3,23 @@ export const CONFIG = {
   width: 900,
   height: 540,
   duration: 60,
-  spawnInterval: 850,
   groundHeight: 55,
 
   materials: {
     metal: {
-      count: 5,
+      count: 6,
       health: 5,
       width: 105,
       color: "#8dd9f5"
     },
     energy: {
-      count: 3,
+      count: 4,
       health: 8,
       width: 115,
       color: "#b18cff"
     },
     stone: {
-      count: 5,
+      count: 6,
       health: 3,
       width: 125,
       color: "#c4a98c"
