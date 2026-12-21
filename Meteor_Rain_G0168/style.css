@@ -1,406 +1,413 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
 
 :root {
-    --bg: #090d1b;
-    --panel: #111a2d;
-    --cyan: #54e5f2;
-    --orange: #ff9d57;
-    --white: #edf5ff;
-    --muted: #8291aa;
+  --bg: #080d1c;
+  --panel: #111b30;
+  --cyan: #48e8ff;
+  --blue: #247cff;
+  --orange: #ff783e;
+  --white: #eaf7ff;
+  --muted: #8296ad;
 }
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(ellipse at top, #1c3151, #090d1b 75%);
-    color: var(--white);
-    font-family: Inter, sans-serif;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% 0%, #172d4b 0%, transparent 45%),
+    var(--bg);
+  color: var(--white);
+  font-family: 'Rajdhani', sans-serif;
+  padding: 25px;
 }
 
-.app {
-    width: 96%;
-    max-width: 1380px;
-    margin: auto;
-    padding: 22px 0;
+.game-shell {
+  max-width: 1400px;
+  margin: auto;
 }
 
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #26334b;
-    padding-bottom: 17px;
+.topbar, .brand, .status, .intro, .dashboard,
+.arena-heading, .arena-footer, .footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.topbar {
+  padding-bottom: 22px;
+  border-bottom: 1px solid #263b53;
 }
 
-.logo > span {
-    font-size: 35px;
-    color: var(--cyan);
+.brand {
+  justify-content: flex-start;
+  gap: 13px;
 }
 
-.logo h2 {
-    font: 800 22px "Barlow Condensed", sans-serif;
-    margin: 0;
-    letter-spacing: 2px;
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  color: var(--orange);
+  font-size: 27px;
+  box-shadow: 0 0 20px #48e8ff25;
 }
 
-.logo small {
-    color: var(--muted);
-    font: 9px "DM Mono", monospace;
-    letter-spacing: 2px;
+.brand h1, .intro h2, .overlay h2 {
+  font-family: 'Orbitron', sans-serif;
 }
 
-.online {
-    font: 10px "DM Mono", monospace;
-    color: #5ce7b0;
+.brand h1 {
+  font-size: 19px;
+  letter-spacing: 2px;
 }
 
-.hero {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    padding: 28px 5px;
+.brand p, .eyebrow, .status, .stat span,
+.level-info span, .arena-heading, .arena-footer,
+.footer, .panel-subtitle {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.brand p, .panel-subtitle, .level-info span {
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.status {
+  color: #7bf5c4;
+  gap: 9px;
+}
+
+.status span {
+  width: 8px;
+  height: 8px;
+  background: #7bf5c4;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #7bf5c4;
+}
+
+.intro {
+  padding: 30px 0 25px;
 }
 
 .eyebrow {
-    color: var(--cyan);
-    letter-spacing: 3px;
-    font: 10px "DM Mono", monospace;
+  color: var(--cyan);
+  margin-bottom: 10px;
 }
 
-.hero h1 {
-    font: 900 clamp(42px, 6vw, 70px)/1 "Barlow Condensed";
-    margin: 8px 0;
+.intro h2 {
+  font-size: clamp(25px, 4vw, 38px);
+  letter-spacing: -1px;
 }
 
-.hero h1 span {
-    color: var(--orange);
+.intro h2 span {
+  color: var(--orange);
 }
 
-.hero p {
-    color: #91a2ba;
-    font-size: 13px;
+.intro-text {
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: 16px;
 }
 
-.level-box {
-    padding: 15px;
-    border: 1px solid #31435d;
-    background: #111b2e;
+.level-info {
+  padding: 14px 22px;
+  background: #12233b;
+  border: 1px solid #28445f;
+  border-radius: 10px;
+  text-align: center;
 }
 
-.level-box small,
-.level-box strong {
-    display: block;
+.level-info strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
 }
 
-.level-box small {
-    color: var(--muted);
-    font: 9px "DM Mono";
-    margin-bottom: 7px;
-}
-
-.level-box strong {
-    color: var(--cyan);
-    font: 700 15px "Barlow Condensed";
-}
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 15px;
+.dashboard {
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .stat {
-    padding: 14px;
-    background: linear-gradient(135deg, #121d31, #0e1729);
-    border: 1px solid #263650;
+  flex: 1;
+  padding: 15px 18px;
+  background: #111c31;
+  border: 1px solid #263a54;
+  border-radius: 9px;
 }
 
-.stat small {
-    color: #8fa2bc;
-    font: 10px "DM Mono";
+.stat span {
+  display: block;
+  color: var(--muted);
 }
 
-.stat h2 {
-    font: 700 29px "Barlow Condensed";
-    margin: 5px 0;
-}
-
-.bar {
-    height: 4px;
-    background: #29364b;
-    margin-top: 8px;
-}
-
-.bar div {
-    height: 100%;
-    width: 100%;
-    background: var(--cyan);
-    transition: width .2s;
-}
-
-#healthBar {
-    background: #5ce7b0;
+.stat strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 21px;
 }
 
 .game-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 265px;
-    gap: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 18px;
 }
 
-.game-panel,
-.sidebar {
-    background: #0e1728;
-    border: 1px solid #293a55;
+.arena-panel, .control-panel {
+  background: var(--panel);
+  border: 1px solid #263d59;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-.game-heading {
-    display: flex;
-    justify-content: space-between;
-    padding: 13px;
-    font: 10px "DM Mono";
-    color: var(--cyan);
+.arena-heading {
+  padding: 15px 18px;
+  color: var(--cyan);
+  background: #13223a;
 }
 
-.canvas-container {
-    position: relative;
-    background: #080f1e;
+#gameStatus {
+  color: #7bf5c4;
+}
+
+.canvas-wrap {
+  position: relative;
+  background: #07101e;
 }
 
 canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    cursor: crosshair;
-}
-
-.controls-info {
-    display: flex;
-    justify-content: space-around;
-    padding: 12px;
-    font: 9px "DM Mono";
-    color: var(--muted);
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
 }
 
 .overlay {
-    position: absolute;
-    inset: 0;
-    background: #07101dcc;
-    backdrop-filter: blur(5px);
-    display: grid;
-    place-items: center;
-    text-align: center;
-    transition: opacity .3s;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+  background: #030916c9;
+  backdrop-filter: blur(5px);
 }
 
 .overlay.hidden {
-    opacity: 0;
-    pointer-events: none;
+  display: none;
 }
 
-.overlay-content {
-    padding: 20px;
-    max-width: 390px;
-}
-
-.meteor-icon {
-    color: var(--orange);
-    font-size: 45px;
+.overlay-card {
+  max-width: 390px;
+  width: 100%;
+  text-align: center;
+  padding: 30px 20px;
+  background: #101d33;
+  border: 1px solid #3a6986;
+  border-radius: 14px;
+  box-shadow: 0 0 45px #48e8ff18;
 }
 
 .overlay h2 {
-    font: 800 34px "Barlow Condensed";
+  font-size: 24px;
+  margin-bottom: 12px;
 }
 
-.overlay p:not(.eyebrow) {
-    color: #a6b6ca;
-    font-size: 12px;
-    line-height: 1.7;
+.overlay-card > p:not(.eyebrow) {
+  color: #a9bbcc;
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+
+.primary-btn, .secondary-btn {
+  border: 0;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  transition: .2s;
 }
 
 .primary-btn {
-    background: var(--cyan);
-    color: #07121e;
-    border: 0;
-    padding: 14px 22px;
-    font-weight: 800;
-    cursor: pointer;
-    margin-top: 12px;
+  padding: 13px 22px;
+  color: #06111d;
+  background: var(--cyan);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: bold;
 }
 
 .primary-btn:hover {
-    background: #a2f7ff;
+  background: white;
+  box-shadow: 0 0 20px #48e8ff88;
+  transform: translateY(-2px);
 }
 
-.sidebar {
-    padding: 16px;
+.arena-footer {
+  padding: 13px 18px;
+  color: var(--muted);
+  font-size: 8px;
 }
 
-.sidebar h3 {
-    font: 700 15px "Barlow Condensed";
-    letter-spacing: 2px;
+.control-panel {
+  padding: 20px 15px;
 }
 
-.sidebar > p {
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.6;
+.control-panel h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.panel-subtitle {
+  font-size: 8px;
+  margin: 7px 0 20px;
 }
 
 .material {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 9px 0;
-    padding: 12px;
-    text-align: left;
-    color: var(--white);
-    background: #121e32;
-    border: 1px solid #293b55;
-    cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 9px;
+  margin-bottom: 9px;
+  color: var(--white);
+  background: #0c1729;
+  border: 1px solid #293d56;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
 }
 
 .material.selected {
-    border-color: var(--cyan);
-    background: #13293a;
+  border-color: var(--cyan);
+  background: #12304a;
+  box-shadow: inset 3px 0 var(--cyan);
 }
 
-.material > span {
-    font-size: 22px;
-    color: var(--cyan);
+.material-icon {
+  color: #a9d8e7;
+  font-size: 23px;
 }
 
-.material b,
-.material small {
-    display: block;
+.energy-icon {
+  color: #b18cff;
+}
+
+.stone-icon {
+  color: #c4a98c;
+}
+
+.material span:nth-child(2) {
+  flex: 1;
+}
+
+.material b, .material small {
+  display: block;
 }
 
 .material b {
-    font-size: 10px;
+  font-size: 12px;
 }
 
 .material small {
-    color: var(--muted);
-    font-size: 9px;
-    margin-top: 4px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
 }
 
-.material strong {
-    margin-left: auto;
-    color: var(--cyan);
-    font: 700 19px "Barlow Condensed";
+.material > strong {
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
 }
 
-.tip {
-    background: #102334;
-    border: 1px solid #245065;
-    padding: 12px;
-    margin: 15px 0;
-    font-size: 10px;
-    line-height: 1.7;
+.instructions {
+  padding: 15px 12px;
+  margin-top: 20px;
+  background: #0b1628;
+  border-radius: 8px;
 }
 
-.tip b {
-    color: var(--cyan);
+.instructions h4 {
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  margin-bottom: 10px;
 }
 
-.tip p {
-    color: #9bb0c8;
+.instructions p {
+  color: #9fb1c4;
+  font-size: 12px;
+  margin: 7px 0;
 }
 
-.actions {
-    display: flex;
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.secondary-btn {
+  flex: 1;
+  padding: 11px 5px;
+  background: #1a2b43;
+  border: 1px solid #35506b;
+  border-radius: 6px;
+  color: var(--white);
+  font-size: 9px;
+}
+
+.secondary-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.footer {
+  padding: 22px 0;
+  color: #657b92;
+  font-size: 8px;
+}
+
+@media (max-width: 850px) {
+  body {
+    padding: 14px;
+  }
+
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .intro {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  .status {
+    font-size: 7px;
+  }
+
+  .arena-footer, .footer {
     gap: 8px;
-}
-
-.actions button {
-    flex: 1;
-    padding: 11px 5px;
-    color: white;
-    background: #18253a;
-    border: 1px solid #34445c;
-    cursor: pointer;
-    font: 10px "DM Mono";
-}
-
-.actions button:hover:not(:disabled) {
-    border-color: var(--cyan);
-}
-
-.actions button:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-}
-
-.mission {
-    border-top: 1px solid #293a55;
-    margin-top: 15px;
-    padding-top: 13px;
-}
-
-.mission small {
-    color: var(--cyan);
-    font: 10px "DM Mono";
-}
-
-.mission p {
-    font-size: 10px;
-    line-height: 1.7;
-    color: var(--muted);
-}
-
-footer {
-    display: flex;
-    justify-content: space-between;
-    padding: 18px 4px;
-    color: #64748c;
-    font: 9px "DM Mono";
-}
-
-@media(max-width: 800px) {
-    .game-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .hero {
-        flex-direction: column;
-        align-items: start;
-        gap: 15px;
-    }
-}
-
-@media(max-width: 480px) {
-    .online {
-        display: none;
-    }
-
-    .hero h1 {
-        font-size: 45px;
-    }
-
-    .controls-info {
-        font-size: 8px;
-        gap: 5px;
-    }
-
-    footer {
-        font-size: 7px;
-    }
+    flex-wrap: wrap;
+  }
 }
