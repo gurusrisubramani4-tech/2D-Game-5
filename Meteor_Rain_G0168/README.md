@@ -1,41 +1,42 @@
 
-# G0168 - METEOR RAIN
+# METEOR RAIN - G0168
 
-## Game Category
-Survival
-
-## Difficulty
-Hard
-
-## Technology
-- HTML5
-- CSS3
-- JavaScript
-- HTML5 Canvas
+A 2D survival game built using HTML5 Canvas, CSS and Vanilla JavaScript.
 
 ## Features
-- Two playable levels
-- Meteor falling mechanics
-- Steel and foam defence shields
-- Collision detection
-- Two shelter targets in Level 2
-- Wind hazards
-- Score and timer HUD
+
+- Two playable survival levels
+- Meteor falling and collision system
+- Three defensive materials
+- Shield placement system
+- Multiple shelters in Level 2
+- Score and countdown timer
 - Pause and restart
 - Win and lose screens
+- Responsive interface
 
 ## Controls
 
-- Mouse Click: Place Shield
-- R: Restart
+- Mouse click: Place shield
+- 1: Select Metal Shield
+- 2: Select Energy Shield
+- 3: Select Stone Wall
 - Space: Pause / Resume
+- R: Restart
 
-## How to Run
+## Run the Game
 
-1. Extract the project ZIP.
-2. Open folder in VS Code.
-3. Open index.html using Live Server.
-4. Click Start Mission.
+1. Open the project folder in VS Code.
+2. Open index.html using Live Server.
+3. Click START MISSION.
+4. Select a material and click inside the game arena.
+5. Protect the shelter until the timer ends.
 
-## Developer
-NORTHSTAR ARCADE
+## Technologies
+
+- HTML5
+- CSS3
+- JavaScript ES Modules
+- HTML Canvas API
+
+No framework or build tools required.
